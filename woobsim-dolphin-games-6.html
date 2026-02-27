@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>וובסים – משחקי חשיבה לדולפין 🐬</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0077be 0%, #00a8e8 50%, #00d4ff 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            direction: rtl;
+        }
+
+        .bubbles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -100px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            animation: rise linear infinite;
+        }
+
+        @keyframes rise {
+            to {
+                bottom: 110%;
+                transform: translateX(100px);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 25px;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 15px;
+        }
+
+        .dolphin {
+            font-size: 80px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .score-display {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-display h3 {
+            color: #0077be;
+            margin-bottom: 10px;
+        }
+
+        .total-score {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .game-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .game-btn {
+            background: linear-gradient(135deg, #ff6b35, #ff8c61);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .game-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.6);
+        }
+
+        .game-skill {
+            display: block;
+            font-size: 14px;
+            font-weight: normal;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .reset-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 12px 25px;
+            border-radius: 15px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 12px 18px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+        }
+
+        .game-header {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-title {
+            font-size: 24px;
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .game-stats {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stat-item {
+            display: inline-block;
+            margin: 0 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #0077be;
+        }
+
+        .message {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .message.success {
+            color: #2ed573;
+            border: 3px solid #2ed573;
+        }
+
+        .message.error {
+            color: #ff4757;
+            border: 3px solid #ff4757;
+        }
+
+        .message.info {
+            color: #0077be;
+            border: 3px solid #0077be;
+        }
+
+        /* Game 1: Fish Hunt */
+        .ocean-field {
+            background: linear-gradient(180deg, rgba(0, 119, 190, 0.3), rgba(0, 212, 255, 0.5));
+            height: 400px;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .fish {
+            position: absolute;
+            font-size: 40px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            animation: swim 3s linear;
+        }
+
+        .fish:hover {
+            transform: scale(1.3);
+        }
+
+        @keyframes swim {
+            from { left: -60px; }
+            to { left: 110%; }
+        }
+
+        .shark {
+            position: absolute;
+            font-size: 50px;
+            cursor: not-allowed;
+            animation: swim-slow 4s linear;
+        }
+
+        @keyframes swim-slow {
+            from { left: -60px; }
+            to { left: 110%; }
+        }
+
+        /* Game 2: Echo Location */
+        .sonar-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .sonar-btn {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 20px;
+            font-size: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .sonar-btn.pulse {
+            animation: sonar-pulse 0.6s ease;
+        }
+
+        @keyframes sonar-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { 
+                transform: scale(1.15);
+                box-shadow: 0 0 40px rgba(255, 255, 255, 0.8);
+            }
+        }
+
+        /* Game 3: Trivia Hoop Jump */
+        .trivia-arena {
+            background: linear-gradient(180deg, rgba(0,60,120,0.5), rgba(0,180,220,0.4));
+            height: 180px;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            margin: 14px 0 10px;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+        .trivia-dolphin {
+            position: absolute;
+            bottom: 30px;
+            left: calc(100% - 90px);
+            font-size: 50px;
+            line-height: 1;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+            transform-origin: center center;
+            display: inline-block;
+            transform: scaleX(-1);
+        }
+        .trivia-hoop {
+            position: absolute;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 72px;
+            height: 95px;
+            border: 7px solid #ffd700;
+            border-radius: 50%;
+            box-shadow: 0 0 25px #ffd700, inset 0 0 15px rgba(255,215,0,0.3);
+        }
+        .trivia-hoop.flash {
+            animation: hoop-flash 0.7s ease;
+        }
+        @keyframes hoop-flash {
+            0%,100% { box-shadow: 0 0 25px #ffd700; border-color: #ffd700; }
+            50%      { box-shadow: 0 0 60px #2ed573, 0 0 20px #2ed573; border-color: #2ed573; }
+        }
+        .trivia-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 18px 16px 14px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+        }
+        .trivia-question {
+            font-size: 17px;
+            font-weight: bold;
+            color: #004080;
+            text-align: center;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+        .trivia-answers {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .trivia-ans-btn {
+            background: linear-gradient(135deg, #0077be, #00a8e8);
+            color: white;
+            border: none;
+            padding: 13px 16px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: right;
+            transition: transform 0.15s, box-shadow 0.15s;
+            box-shadow: 0 3px 10px rgba(0,100,180,0.3);
+        }
+        .trivia-ans-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,100,180,0.4); }
+        .trivia-ans-btn.correct { background: linear-gradient(135deg, #2ed573, #7bed9f); pointer-events: none; }
+        .trivia-ans-btn.wrong   { background: linear-gradient(135deg, #ff4757, #ff6b81); pointer-events: none; }
+        .trivia-ans-btn.disabled { opacity: 0.5; pointer-events: none; }
+        .trivia-progress-wrap {
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            height: 10px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+        .trivia-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ff6b35);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        /* Game 3 old container kept for info-hoop compat (unused) */
+        .hoops-container { display: none; }
+        .info-hoop { display: none; }
+
+        /* Game 4: Pattern Recognition */
+        .pattern-area {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 20px;
+            margin: 20px 0;
+        }
+
+        .pattern-display {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0, 119, 190, 0.1);
+            border-radius: 15px;
+        }
+
+        .pattern-item {
+            aspect-ratio: 1;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .pattern-choices {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .choice-btn {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #00d4ff, #0077be);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 35px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 119, 190, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .choice-btn.correct {
+            background: linear-gradient(135deg, #2ed573, #7bed9f);
+            animation: pulse 0.5s ease;
+        }
+
+        .choice-btn.wrong {
+            background: linear-gradient(135deg, #ff4757, #ff6348);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Game 5: Wave Riding */
+        .wave-game {
+            background: linear-gradient(180deg, rgba(0, 119, 190, 0.3), rgba(0, 212, 255, 0.5));
+            height: 400px;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .wave {
+            position: absolute;
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 255, 255, 0.3) 50%, 
+                transparent 100%);
+            animation: wave-move 2s linear infinite;
+        }
+
+        @keyframes wave-move {
+            from { left: -100%; }
+            to { left: 100%; }
+        }
+
+        .surfing-dolphin {
+            position: absolute;
+            bottom: 100px;
+            right: 50%;
+            font-size: 60px;
+            transform: translateX(50%);
+            transition: all 0.3s ease;
+        }
+
+        .surfing-dolphin.riding {
+            animation: surf-bounce 0.5s ease infinite;
+        }
+
+        @keyframes surf-bounce {
+            0%, 100% { transform: translateX(50%) translateY(0) rotate(-10deg); }
+            50% { transform: translateX(50%) translateY(-15px) rotate(-5deg); }
+        }
+
+        .catch-wave-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #2ed573, #7bed9f);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            border-radius: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(46, 213, 115, 0.6);
+        }
+
+        .wave-meter {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .wave-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #2ed573, #7bed9f);
+            width: 0%;
+            transition: width 0.1s linear;
+            border-radius: 10px;
+        }
+
+        .perfect-zone {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            width: 15%;
+            background: rgba(255, 215, 0, 0.5);
+            border: 2px solid #ffd700;
+            left: 42.5%;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #ff6b35;
+            animation: confetti-fall 3s linear;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .victory-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 100px;
+            animation: victory-jump 1s ease;
+            z-index: 1000;
+        }
+
+        @keyframes victory-jump {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -70%) scale(1.3); }
+        }
+
+        @media (max-width: 400px) {
+            .title { font-size: 24px; }
+            .dolphin { font-size: 60px; }
+            .game-btn { font-size: 18px; padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bubbles" id="bubbles"></div>
+    <button class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊</button>
+
+    <div class="container">
+        <!-- Home Screen -->
+        <div class="screen active" id="homeScreen">
+            <div class="header">
+                <h1 class="title">וובסים – משחקי חשיבה לדולפין</h1>
+                <div class="dolphin">🐬</div>
+            </div>
+
+            <div class="score-display">
+                <h3>הניקוד הכולל שלך</h3>
+                <div class="total-score" id="totalScore">0</div>
+            </div>
+
+            <div class="game-buttons">
+                <button class="game-btn" onclick="startGame('fishHunt')">
+                    🐟 ציד דגים מהיר
+                    <span class="game-skill">מיומנות: מהירות תגובה וריכוז</span>
+                </button>
+
+                <button class="game-btn" onclick="startGame('echoLocation')">
+                    📡 אקולוקציה - זיהוי צלילים
+                    <span class="game-skill">מיומנות: זיכרון שמיעתי וקשב</span>
+                </button>
+
+                <button class="game-btn" onclick="startGame('hoopJump')">
+                    🎪 טריוויה – קפיצת חישוקים!
+                    <span class="game-skill">מיומנות: ידע כללי וחשיבה מהירה</span>
+                </button>
+
+                <button class="game-btn" onclick="startGame('socialLearning')">
+                    👥 למידה חברתית - דפוסים
+                    <span class="game-skill">מיומנות: זיהוי תבניות והשלמה</span>
+                </button>
+
+                <button class="game-btn" onclick="startGame('waveRiding')">
+                    🌊 רכיבה על גלים
+                    <span class="game-skill">מיומנות: תזמון מדויק וסבלנות</span>
+                </button>
+            </div>
+
+            <button class="reset-btn" onclick="resetProgress()">🔄 איפוס התקדמות</button>
+        </div>
+
+        <!-- Fish Hunt Screen -->
+        <div class="screen" id="fishHuntScreen">
+            <button class="back-btn" onclick="backToHome()">← חזרה</button>
+            <div class="game-header">
+                <div class="game-title">🐟 ציד דגים מהיר</div>
+            </div>
+            <div class="game-stats">
+                <span class="stat-item">זמן: <span id="fishTimer">30</span>s</span>
+                <span class="stat-item">דגים: <span id="fishCaught">0</span></span>
+                <span class="stat-item">ניקוד: <span id="fishScore">0</span></span>
+            </div>
+            <div id="fishMessage" class="message info">תפוס את הדגים! היזהר מכרישים! 🦈</div>
+            <div class="ocean-field" id="oceanField"></div>
+        </div>
+
+        <!-- Echo Location Screen -->
+        <div class="screen" id="echoLocationScreen">
+            <button class="back-btn" onclick="backToHome()">← חזרה</button>
+            <div class="game-header">
+                <div class="game-title">📡 אקולוקציה - זיהוי צלילים</div>
+            </div>
+            <div class="game-stats">
+                <span class="stat-item">רמה: <span id="echoLevel">1</span></span>
+                <span class="stat-item">ניקוד: <span id="echoScore">0</span></span>
+            </div>
+            <div id="echoMessage" class="message info">הקשב לרצף הצלילים וחזור עליו! 🔊</div>
+            <div class="sonar-buttons">
+                <button class="sonar-btn" style="background: linear-gradient(135deg, #3498db, #2980b9)" data-sound="1">🌊</button>
+                <button class="sonar-btn" style="background: linear-gradient(135deg, #9b59b6, #8e44ad)" data-sound="2">🐚</button>
+                <button class="sonar-btn" style="background: linear-gradient(135deg, #e74c3c, #c0392b)" data-sound="3">🦐</button>
+                <button class="sonar-btn" style="background: linear-gradient(135deg, #f39c12, #d68910)" data-sound="4">⭐</button>
+            </div>
+        </div>
+
+        <!-- Trivia Hoop Screen -->
+        <div class="screen" id="hoopJumpScreen">
+            <button class="back-btn" onclick="backToHome()">← חזרה</button>
+            <div class="game-header">
+                <div class="game-title">🎪 טריוויה – קפיצת חישוקים!</div>
+            </div>
+            <div class="game-stats">
+                <span class="stat-item">שאלה: <span id="hoopsCount">1</span>/30</span>
+                <span class="stat-item">ניקוד: <span id="hoopsScore">0</span></span>
+            </div>
+            <div id="hoopsMessage" class="message info">ענה נכון – הדולפין יקפוץ דרך החישוק! 🏅</div>
+            <div class="trivia-arena" id="triviaArena">
+                <div class="trivia-hoop" id="triviaHoop"></div>
+                <div class="trivia-dolphin" id="triviaDolphin"><span style="display:inline-block;transform:scaleX(-1)">🐬</span></div>
+            </div>
+            <div class="trivia-card" id="triviaCard">
+                <div class="trivia-question" id="triviaQuestion">טוען שאלה...</div>
+                <div class="trivia-answers" id="triviaAnswers"></div>
+            </div>
+            <div class="trivia-progress-wrap">
+                <div class="trivia-progress-bar" id="triviaProgressBar"></div>
+            </div>
+        </div>
+
+        <!-- Social Learning Screen -->
+        <div class="screen" id="socialLearningScreen">
+            <button class="back-btn" onclick="backToHome()">← חזרה</button>
+            <div class="game-header">
+                <div class="game-title">👥 למידה חברתית - דפוסים</div>
+            </div>
+            <div class="game-stats">
+                <span class="stat-item">רמה: <span id="patternLevel">1</span>/30</span>
+                <span class="stat-item">ניקוד: <span id="patternScore">0</span></span>
+            </div>
+            <div id="patternMessage" class="message info">מצא את הסמל החסר בסוף הסדרה! 🧠</div>
+            <div class="pattern-area">
+                <div class="pattern-display" id="patternDisplay"></div>
+                <div class="pattern-choices" id="patternChoices"></div>
+            </div>
+        </div>
+
+        <!-- Wave Riding Screen -->
+        <div class="screen" id="waveRidingScreen">
+            <button class="back-btn" onclick="backToHome()">← חזרה</button>
+            <div class="game-header">
+                <div class="game-title">🌊 רכיבה על גלים</div>
+            </div>
+            <div class="game-stats">
+                <span class="stat-item">גלים: <span id="wavesRidden">0</span></span>
+                <span class="stat-item">ניקוד: <span id="waveScore">0</span></span>
+            </div>
+            <div id="waveMessage" class="message info">לחץ כשהמד בר באזור הזהב! ⚡</div>
+            <div class="wave-game" id="waveGame">
+                <div class="wave-meter">
+                    <div class="perfect-zone"></div>
+                    <div class="wave-progress" id="waveProgress"></div>
+                </div>
+                <div class="wave" style="top: 100px;"></div>
+                <div class="wave" style="top: 200px; animation-delay: 1s;"></div>
+                <div class="wave" style="top: 300px; animation-delay: 0.5s;"></div>
+                <div class="surfing-dolphin" id="surfingDolphin">🐬</div>
+                <button class="catch-wave-btn" id="catchWaveBtn">תפוס גל!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let soundEnabled = true;
+        let totalScore = 0;
+        let currentGame = null;
+
+        let fishTimer = 30, fishCaught = 0, fishScore = 0, fishInterval = null, fishSpawnInterval = null;
+        let echoSequence = [], echoUserSequence = [], echoLevel = 1, echoScore = 0, echoPlaying = false;
+        let hoopsCount = 0, hoopsScore = 0, hoopInterval = null, isJumping = false;
+        let patternLevel = 1, patternScore = 0, currentPattern = [], correctAnswer = '';
+        let wavesRidden = 0, waveScore = 0, waveProgress = 0, waveInterval = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            createBubbles();
+            loadProgress();
+            updateTotalScore();
+        });
+
+        function createBubbles() {
+            const bubblesContainer = document.getElementById('bubbles');
+            for (let i = 0; i < 15; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                const size = Math.random() * 40 + 20;
+                bubble.style.width = size + 'px';
+                bubble.style.height = size + 'px';
+                bubble.style.right = Math.random() * 100 + '%';
+                bubble.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                bubble.style.animationDelay = Math.random() * 5 + 's';
+                bubblesContainer.appendChild(bubble);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function startGame(game) {
+            currentGame = game;
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(game + 'Screen').classList.add('active');
+            
+            switch(game) {
+                case 'fishHunt': initFishHunt(); break;
+                case 'echoLocation': initEchoLocation(); break;
+                case 'hoopJump': initHoopJump(); break;
+                case 'socialLearning': initSocialLearning(); break;
+                case 'waveRiding': initWaveRiding(); break;
+            }
+        }
+
+        function backToHome() {
+            if (fishInterval) clearInterval(fishInterval);
+            if (fishSpawnInterval) clearInterval(fishSpawnInterval);
+            if (hoopInterval) clearInterval(hoopInterval);
+            if (waveInterval) clearInterval(waveInterval);
+            
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('homeScreen').classList.add('active');
+            currentGame = null;
+        }
+
+        function updateTotalScore() {
+            document.getElementById('totalScore').textContent = totalScore;
+        }
+
+        function addToTotalScore(points) {
+            totalScore += points;
+            updateTotalScore();
+            saveProgress();
+        }
+
+        function saveProgress() {
+            localStorage.setItem('dolphinTotalScore', totalScore);
+        }
+
+        function loadProgress() {
+            const saved = localStorage.getItem('dolphinTotalScore');
+            if (saved) totalScore = parseInt(saved);
+        }
+
+        function resetProgress() {
+            // Custom confirm dialog – avoids mobile WebView confirm() issues
+            const overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9998;display:flex;align-items:center;justify-content:center;';
+            overlay.innerHTML = `
+                <div style="background:white;border-radius:24px;padding:28px 24px;max-width:300px;width:90%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,0.3);">
+                    <div style="font-size:40px;margin-bottom:12px;">🔄</div>
+                    <div style="font-size:18px;font-weight:bold;color:#004080;margin-bottom:8px;">איפוס התקדמות</div>
+                    <div style="font-size:15px;color:#555;margin-bottom:22px;">האם לאפס את כל הניקוד וההתקדמות?</div>
+                    <div style="display:flex;gap:12px;justify-content:center;">
+                        <button id="resetNo"  style="flex:1;padding:12px;border:2px solid #ccc;border-radius:14px;background:white;font-size:16px;font-weight:bold;color:#555;cursor:pointer;">ביטול</button>
+                        <button id="resetYes" style="flex:1;padding:12px;border:none;border-radius:14px;background:linear-gradient(135deg,#ff4757,#ff6b81);font-size:16px;font-weight:bold;color:white;cursor:pointer;">אפס!</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(overlay);
+
+            document.getElementById('resetNo').onclick  = () => overlay.remove();
+            document.getElementById('resetYes').onclick = () => {
+                overlay.remove();
+
+                totalScore = 0;
+                updateTotalScore();
+                localStorage.removeItem('dolphinTotalScore');
+
+                fishTimer = 30; fishCaught = 0; fishScore = 0;
+                if (fishInterval)      { clearInterval(fishInterval);      fishInterval = null; }
+                if (fishSpawnInterval) { clearInterval(fishSpawnInterval); fishSpawnInterval = null; }
+
+                echoSequence = []; echoUserSequence = []; echoLevel = 1; echoScore = 0; echoPlaying = false;
+
+                hoopsCount = 0; hoopsScore = 0;
+                triviaIndex = 0; triviaScore = 0; triviaAnswered = false; shuffledQuestions = [];
+
+                patternLevel = 1; patternScore = 0; currentPattern = []; correctAnswer = '';
+
+                wavesRidden = 0; waveScore = 0; waveProgress = 0;
+                if (waveInterval) { clearInterval(waveInterval); waveInterval = null; }
+
+                backToHome();
+
+                const toast = document.createElement('div');
+                toast.style.cssText = 'position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:#0077be;color:white;padding:14px 28px;border-radius:16px;font-size:17px;font-weight:bold;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,0.25);';
+                toast.textContent = '✅ כל ההתקדמות אופסה!';
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 2500);
+            };
+        }
+
+        function showVictory(message) {
+            const msg = document.createElement('div');
+            msg.className = 'victory-animation';
+            msg.textContent = '🐬';
+            document.body.appendChild(msg);
+            setTimeout(() => msg.remove(), 1000);
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => createConfetti(), i * 30);
+            }
+        }
+
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + '%';
+            confetti.style.top = '-10px';
+            confetti.style.background = ['#ff6b35', '#ffa502', '#2ed573', '#00d4ff', '#ff4757'][Math.floor(Math.random() * 5)];
+            document.body.appendChild(confetti);
+            setTimeout(() => confetti.remove(), 3000);
+        }
+
+        // GAME 1: Fish Hunt
+        function initFishHunt() {
+            fishTimer = 30;
+            fishCaught = 0;
+            fishScore = 0;
+            document.getElementById('fishTimer').textContent = fishTimer;
+            document.getElementById('fishCaught').textContent = fishCaught;
+            document.getElementById('fishScore').textContent = fishScore;
+            document.getElementById('oceanField').innerHTML = '';
+            
+            fishInterval = setInterval(() => {
+                fishTimer--;
+                document.getElementById('fishTimer').textContent = fishTimer;
+                if (fishTimer <= 0) endFishHunt();
+            }, 1000);
+            
+            fishSpawnInterval = setInterval(() => {
+                if (Math.random() > 0.3) spawnFish(); else spawnShark();
+            }, 1200);
+        }
+
+        function spawnFish() {
+            const oceanField = document.getElementById('oceanField');
+            const fish = document.createElement('div');
+            fish.className = 'fish';
+            fish.textContent = ['🐟', '🐠', '🐡'][Math.floor(Math.random() * 3)];
+            fish.style.top = Math.random() * 350 + 'px';
+            
+            fish.onclick = () => {
+                fishCaught++;
+                fishScore += 10;
+                document.getElementById('fishCaught').textContent = fishCaught;
+                document.getElementById('fishScore').textContent = fishScore;
+                addToTotalScore(10);
+                fish.remove();
+                if (fishCaught % 10 === 0) showVictory('מדהים!');
+            };
+            
+            oceanField.appendChild(fish);
+            setTimeout(() => { if (fish.parentElement) fish.remove(); }, 3000);
+        }
+
+        function spawnShark() {
+            const oceanField = document.getElementById('oceanField');
+            const shark = document.createElement('div');
+            shark.className = 'shark';
+            shark.textContent = '🦈';
+            shark.style.top = Math.random() * 350 + 'px';
+            
+            shark.onclick = () => {
+                document.getElementById('fishMessage').className = 'message error';
+                document.getElementById('fishMessage').textContent = 'אוי! זה כריש! -5 נקודות';
+                fishScore = Math.max(0, fishScore - 5);
+                document.getElementById('fishScore').textContent = fishScore;
+                shark.remove();
+                setTimeout(() => {
+                    document.getElementById('fishMessage').className = 'message info';
+                    document.getElementById('fishMessage').textContent = 'תפוס את הדגים! היזהר מכרישים! 🦈';
+                }, 1500);
+            };
+            
+            oceanField.appendChild(shark);
+            setTimeout(() => { if (shark.parentElement) shark.remove(); }, 4000);
+        }
+
+        function endFishHunt() {
+            clearInterval(fishInterval);
+            clearInterval(fishSpawnInterval);
+            document.getElementById('oceanField').innerHTML = '';
+            document.getElementById('fishMessage').className = 'message success';
+            document.getElementById('fishMessage').textContent = `המשחק הסתיים! תפסת ${fishCaught} דגים! 🎉`;
+            if (fishCaught >= 20) showVictory('ציד מושלם!');
+            setTimeout(() => { if (confirm('לשחק שוב?')) initFishHunt(); }, 3000);
+        }
+
+        // GAME 2: Echo Location
+        function initEchoLocation() {
+            echoLevel = 1;
+            echoScore = 0;
+            echoSequence = [];
+            echoUserSequence = [];
+            document.getElementById('echoLevel').textContent = echoLevel;
+            document.getElementById('echoScore').textContent = echoScore;
+            
+            document.querySelectorAll('.sonar-btn').forEach(btn => {
+                btn.onclick = () => handleEchoClick(btn.dataset.sound, btn);
+            });
+            
+            nextEchoRound();
+        }
+
+        function nextEchoRound() {
+            echoUserSequence = [];
+            echoPlaying = true;
+            const sounds = ['1', '2', '3', '4'];
+            echoSequence.push(sounds[Math.floor(Math.random() * sounds.length)]);
+            
+            document.getElementById('echoMessage').className = 'message info';
+            document.getElementById('echoMessage').textContent = 'הקשב לרצף! 🔊';
+            playEchoSequence();
+        }
+
+        function playEchoSequence() {
+            let index = 0;
+            const interval = setInterval(() => {
+                if (index < echoSequence.length) {
+                    pulseEchoButton(echoSequence[index]);
+                    index++;
+                } else {
+                    clearInterval(interval);
+                    echoPlaying = false;
+                    document.getElementById('echoMessage').textContent = 'עכשיו תורך! חזור על הרצף';
+                }
+            }, 900);
+        }
+
+        // Audio context for echo location sounds
+        let audioCtx = null;
+        function getAudioCtx() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            return audioCtx;
+        }
+
+        const echoSoundParams = {
+            '1': { type: 'sine',    freq: 300,  dur: 0.5 },   // 🌊 low wave
+            '2': { type: 'triangle',freq: 520,  dur: 0.4 },   // 🐚 mid shell
+            '3': { type: 'square',  freq: 750,  dur: 0.35 },  // 🦐 sharp shrimp
+            '4': { type: 'sine',    freq: 1050, dur: 0.45 },  // ⭐ high ping
+        };
+
+        function playEchoSound(sound) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                const p = echoSoundParams[sound];
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = p.type;
+                osc.frequency.setValueAtTime(p.freq, ctx.currentTime);
+                gain.gain.setValueAtTime(0.4, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + p.dur);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + p.dur);
+            } catch(e) {}
+        }
+
+        function pulseEchoButton(sound) {
+            playEchoSound(sound);
+            const btn = document.querySelector(`[data-sound="${sound}"]`);
+            btn.classList.add('pulse');
+            setTimeout(() => btn.classList.remove('pulse'), 600);
+        }
+
+        function handleEchoClick(sound, btn) {
+            if (echoPlaying) return;
+            
+            pulseEchoButton(sound);
+            echoUserSequence.push(sound);
+            
+            const currentIndex = echoUserSequence.length - 1;
+            if (echoUserSequence[currentIndex] !== echoSequence[currentIndex]) {
+                document.getElementById('echoMessage').className = 'message error';
+                document.getElementById('echoMessage').textContent = 'לא נכון! נסה שוב 🔊';
+                setTimeout(() => {
+                    echoLevel = Math.max(1, echoLevel - 1);
+                    echoSequence = [];
+                    document.getElementById('echoLevel').textContent = echoLevel;
+                    nextEchoRound();
+                }, 1500);
+                return;
+            }
+            
+            if (echoUserSequence.length === echoSequence.length) {
+                document.getElementById('echoMessage').className = 'message success';
+                document.getElementById('echoMessage').textContent = 'מצוין! זיהית נכון! 🎉';
+                echoLevel++;
+                echoScore += echoLevel * 15;
+                document.getElementById('echoLevel').textContent = echoLevel;
+                document.getElementById('echoScore').textContent = echoScore;
+                addToTotalScore(echoLevel * 15);
+                if (echoLevel % 5 === 0) showVictory('אקולוקציה מושלמת!');
+                setTimeout(nextEchoRound, 1500);
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // GAME 3: Trivia – Hoop Jump
+        // ═══════════════════════════════════════════════════════
+        const triviaQuestions = [
+            // --- Geography ---
+            { q: "מהי בירת אוסטרליה?", a: "קנברה", w: ["סידני", "מלבורן"] },
+            { q: "איזה נהר הוא הארוך ביותר בעולם?", a: "נהר הנילוס", w: ["האמזונס", "המיסיסיפי"] },
+            { q: "באיזו מדינה נמצאת החומה הסינית הגדולה?", a: "סין", w: ["יפן", "קוריאה"] },
+            { q: "מהי ההר הגבוה ביותר בעולם?", a: "האוורסט", w: ["K2", "קילימנג'רו"] },
+            { q: "איזו מדינה גדולה ביותר בשטחה בעולם?", a: "רוסיה", w: ["קנדה", "ארצות הברית"] },
+            // --- Science ---
+            { q: "מהו הפלנטה הקרובה ביותר לשמש?", a: "מרקורי", w: ["ונוס", "מאדים"] },
+            { q: "מה מייצרים צמחים בתהליך פוטוסינתזה?", a: "חמצן", w: ["פחמן דו-חמצני", "מימן"] },
+            { q: "כמה צבעים יש בקשת בענן?", a: "שבעה", w: ["חמישה", "עשרה"] },
+            { q: "מה הסמל הכימי של זהב?", a: "Au", w: ["Ag", "Go"] },
+            { q: "כמה רגליים יש לעכביש?", a: "שמונה", w: ["שש", "עשר"] },
+            { q: "מהו החומר הקשה ביותר בטבע?", a: "יהלום", w: ["פלדה", "גרניט"] },
+            { q: "כמה ביצים בממוצע מטילה תרנגולת ביום?", a: "אחת", w: ["שלוש", "עשר"] },
+            // --- History ---
+            { q: "מי המציא את הטלפון?", a: "אלכסנדר גרהאם בל", w: ["תומס אדיסון", "ניקולה טסלה"] },
+            { q: "באיזו שנה נחת האדם לראשונה על הירח?", a: "1969", w: ["1961", "1975"] },
+            { q: "מי היה הנשיא הראשון של ארצות הברית?", a: "ג'ורג' וושינגטון", w: ["אברהם לינקולן", "בנג'מין פרנקלין"] },
+            { q: "איזה ספינה טבעה בשנת 1912?", a: "הטיטאניק", w: ["אולימפיק", "לוסיטניה"] },
+            // --- Animals ---
+            { q: "מהו היונק הגדול ביותר בעולם?", a: "לווייתן כחול", w: ["פיל אפריקאי", "לווייתן אפור"] },
+            { q: "כמה לבבות יש לתמנון?", a: "שלושה", w: ["אחד", "שניים"] },
+            { q: "איזה חיה ישנה יותר מכל חיה אחרת ביום?", a: "קואלה", w: ["עטלף", "חתול"] },
+            { q: "מה הצבע של דם חלזון?", a: "כחול", w: ["אדום", "ירוק"] },
+            { q: "כמה חיים לדבורה פועלת?", a: "כ-6 שבועות", w: ["שנה", "שלוש שנים"] },
+            // --- Dolphins ---
+            { q: "כמה שנים יכול לחיות דולפין בטבע?", a: "עד 50 שנה", w: ["עד 10 שנים", "עד 150 שנים"] },
+            { q: "איך דולפינים מתקשרים?", a: "שריקות וקליקים", w: ["ריחות", "צבעים"] },
+            { q: "כמה מינים של דולפינים קיימים בעולם?", a: "למעלה מ-40", w: ["5 בלבד", "כ-200"] },
+            // --- Culture & Sport ---
+            { q: "כמה שחקנים יש בקבוצת כדורגל?", a: "אחד-עשר", w: ["תשעה", "שנים-עשר"] },
+            { q: "באיזה מדינה נולד הכדורסל?", a: "ארצות הברית", w: ["קנדה", "ברזיל"] },
+            { q: "מהי השפה המדוברת ביותר בעולם?", a: "מנדרינית סינית", w: ["אנגלית", "ספרדית"] },
+            { q: "כמה מיתרים יש לגיטרה רגילה?", a: "שישה", w: ["ארבעה", "שמונה"] },
+            // --- Math / Logic ---
+            { q: "כמה דקות יש בשלוש שעות?", a: "180", w: ["120", "200"] },
+            { q: "מהו השורש הריבועי של 144?", a: "12", w: ["14", "11"] },
+        ];
+
+        let triviaIndex = 0, triviaScore = 0, triviaAnswered = false;
+        let shuffledQuestions = [];
+
+        function initHoopJump() {
+            triviaIndex = 0;
+            triviaScore = 0;
+            triviaAnswered = false;
+            hoopsScore = 0;
+            // shuffle all 30 questions
+            shuffledQuestions = [...triviaQuestions].sort(() => Math.random() - 0.5);
+            document.getElementById('hoopsScore').textContent = 0;
+            document.getElementById('hoopsCount').textContent = 1;
+            document.getElementById('hoopsMessage').className = 'message info';
+            document.getElementById('hoopsMessage').textContent = 'ענה נכון – הדולפין יקפוץ דרך החישוק! 🏅';
+            resetDolphinPosition();
+            updateTriviaProgress();
+            loadTriviaQuestion();
+        }
+
+        function resetDolphinPosition() {
+            const arena = document.getElementById('triviaArena');
+            const dolphin = document.getElementById('triviaDolphin');
+            const arenaW = arena ? arena.offsetWidth : 400;
+            dolphin.style.transition = 'none';
+            dolphin.style.left = (arenaW - 90) + 'px';
+            dolphin.style.bottom = '30px';
+            dolphin.style.transform = '';
+        }
+
+        function updateTriviaProgress() {
+            const pct = (triviaIndex / 30) * 100;
+            document.getElementById('triviaProgressBar').style.width = pct + '%';
+            document.getElementById('hoopsCount').textContent = Math.min(triviaIndex + 1, 30);
+        }
+
+        function loadTriviaQuestion() {
+            if (triviaIndex >= 30) { endTrivia(); return; }
+            triviaAnswered = false;
+            const q = shuffledQuestions[triviaIndex];
+
+            document.getElementById('triviaQuestion').textContent = q.q;
+            const answersDiv = document.getElementById('triviaAnswers');
+            answersDiv.innerHTML = '';
+
+            // build shuffled options
+            const options = [{ text: q.a, correct: true }, ...q.w.map(w => ({ text: w, correct: false }))];
+            options.sort(() => Math.random() - 0.5);
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'trivia-ans-btn';
+                btn.textContent = opt.text;
+                btn.onclick = () => handleTriviaAnswer(opt.correct, btn);
+                answersDiv.appendChild(btn);
+            });
+        }
+
+        // ── Trivia sounds ──────────────────────────────────────
+        function playTriviaSound(correct) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                if (correct) {
+                    // Happy ascending chord: C5 → E5 → G5
+                    [[523, 0], [659, 0.15], [784, 0.3]].forEach(([freq, delay]) => {
+                        const osc = ctx.createOscillator();
+                        const g   = ctx.createGain();
+                        osc.connect(g); g.connect(ctx.destination);
+                        osc.type = 'sine';
+                        osc.frequency.value = freq;
+                        g.gain.setValueAtTime(0, ctx.currentTime + delay);
+                        g.gain.linearRampToValueAtTime(0.35, ctx.currentTime + delay + 0.05);
+                        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.45);
+                        osc.start(ctx.currentTime + delay);
+                        osc.stop(ctx.currentTime + delay + 0.5);
+                    });
+                } else {
+                    // Sad descending: G4 → E4 → C4
+                    [[392, 0], [330, 0.18], [262, 0.36]].forEach(([freq, delay]) => {
+                        const osc = ctx.createOscillator();
+                        const g   = ctx.createGain();
+                        osc.connect(g); g.connect(ctx.destination);
+                        osc.type = 'triangle';
+                        osc.frequency.value = freq;
+                        g.gain.setValueAtTime(0, ctx.currentTime + delay);
+                        g.gain.linearRampToValueAtTime(0.3, ctx.currentTime + delay + 0.06);
+                        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.4);
+                        osc.start(ctx.currentTime + delay);
+                        osc.stop(ctx.currentTime + delay + 0.45);
+                    });
+                }
+            } catch(e) {}
+        }
+
+        function handleTriviaAnswer(correct, btn) {
+            if (triviaAnswered) return;
+            triviaAnswered = true;
+
+            document.querySelectorAll('.trivia-ans-btn').forEach(b => b.classList.add('disabled'));
+            btn.classList.remove('disabled');
+
+            playTriviaSound(correct);
+
+            if (correct) {
+                btn.classList.add('correct');
+                triviaScore += 10;
+                hoopsScore += 10;
+                document.getElementById('hoopsScore').textContent = hoopsScore;
+                addToTotalScore(10);
+                document.getElementById('hoopsMessage').className = 'message success';
+                document.getElementById('hoopsMessage').textContent = 'נכון! 🎉 הדולפין קופץ!';
+                animateDolphinJump();
+                if ((triviaIndex + 1) % 10 === 0) showVictory('מקצוען טריוויה!');
+            } else {
+                btn.classList.add('wrong');
+                document.querySelectorAll('.trivia-ans-btn').forEach(b => {
+                    if (b.textContent === shuffledQuestions[triviaIndex].a) b.classList.add('correct');
+                });
+                document.getElementById('hoopsMessage').className = 'message error';
+                document.getElementById('hoopsMessage').textContent = 'לא נכון... נסה בשאלה הבאה! 💪';
+                // shake wrong answer
+                btn.style.animation = 'shake 0.4s ease';
+                setTimeout(() => btn.style.animation = '', 400);
+            }
+
+            triviaIndex++;
+            updateTriviaProgress();
+            setTimeout(() => {
+                document.getElementById('hoopsMessage').className = 'message info';
+                document.getElementById('hoopsMessage').textContent = 'ענה נכון – הדולפין יקפוץ דרך החישוק! 🏅';
+                loadTriviaQuestion();
+            }, 1900);
+        }
+
+        function animateDolphinJump() {
+            const arena  = document.getElementById('triviaArena');
+            const dolphin = document.getElementById('triviaDolphin');
+            const hoop   = document.getElementById('triviaHoop');
+            const arenaW = arena.offsetWidth;
+
+            // Snap dolphin to start – right side (inner span already faces left)
+            dolphin.style.transition = 'none';
+            dolphin.style.left   = (arenaW - 90) + 'px';
+            dolphin.style.bottom = '30px';
+            dolphin.style.transform = '';
+
+            const startLeft  = arenaW - 90;
+            const endLeft    = -80;
+            const hoopCenter = 65;
+            const duration   = 950;
+            const startTime  = performance.now();
+            hoop._flashed    = false;
+
+            function step(now) {
+                const t    = Math.min((now - startTime) / duration, 1);
+                const ease = t < 0.5 ? 2*t*t : -1 + (4 - 2*t)*t;
+                const curLeft    = startLeft + (endLeft - startLeft) * ease;
+                const progress   = (startLeft - curLeft) / (startLeft - endLeft);
+                const arcHeight  = Math.sin(progress * Math.PI) * 70;
+
+                dolphin.style.left   = curLeft + 'px';
+                dolphin.style.bottom = (30 + arcHeight) + 'px';
+
+                // flash hoop at crossing point
+                if (!hoop._flashed && curLeft <= hoopCenter + 25 && curLeft >= hoopCenter - 50) {
+                    hoop._flashed = true;
+                    hoop.classList.add('flash');
+                    setTimeout(() => { hoop.classList.remove('flash'); }, 700);
+                }
+
+                if (t < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    // reset dolphin back to right side
+                    setTimeout(() => {
+                        dolphin.style.transition = 'none';
+                        dolphin.style.left   = (arenaW - 90) + 'px';
+                        dolphin.style.bottom = '30px';
+                        dolphin.style.transform = '';
+                    }, 50);
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        function endTrivia() {
+            document.getElementById('triviaQuestion').textContent = `🎊 סיימת את כל 30 השאלות!`;
+            document.getElementById('triviaAnswers').innerHTML = `
+                <div style="text-align:center;padding:10px;font-size:20px;color:#0077be;font-weight:bold;">
+                    ניקוד סופי: ${triviaScore} / 300 נקודות 🏆
+                </div>
+                <button class="trivia-ans-btn" onclick="initHoopJump()" style="text-align:center;background:linear-gradient(135deg,#ff6b35,#ffa502);margin-top:8px;">
+                    שחק שוב 🔄
+                </button>`;
+            document.getElementById('hoopsMessage').className = 'message success';
+            document.getElementById('hoopsMessage').textContent = 'כל הכבוד! סיימת את כל הטריוויה! 🐬';
+            document.getElementById('triviaProgressBar').style.width = '100%';
+            showVictory('אלוף הטריוויה!');
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // GAME 4: Social Learning – 30 levels, NO hints shown
+        // ═══════════════════════════════════════════════════════
+
+        const allSymbols = ['🐟', '🐠', '🐡', '🦈', '🐙', '🦑', '🦞', '🦀', '🐚', '⭐', '🌊', '💎'];
+
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function pickTwo(arr) {
+            const a = pick(arr);
+            let b; do { b = pick(arr); } while (b === a);
+            return [a, b];
+        }
+        function pickThree(arr) {
+            const a = pick(arr);
+            let b; do { b = pick(arr); } while (b === a);
+            let c; do { c = pick(arr); } while (c === a || c === b);
+            return [a, b, c];
+        }
+        function pickFour(arr) {
+            const [a,b,c] = pickThree(arr);
+            let d; do { d = pick(arr); } while (d===a||d===b||d===c);
+            return [a,b,c,d];
+        }
+
+        // Build a pattern for the given level (1-30), NO hint exposed
+        // Returns { shown: [...], answer, missingIndex }
+        function buildPattern(level) {
+            // Types (no type 0 / AAAA – too easy):
+            // 1: AB AB AB?                   alternating pair
+            // 2: AA BB AA BB?                double pairs
+            // 3: ABC ABC A?                  triplet cycle (end)
+            // 4: ABBA ABBA?                  palindrome unit
+            // 5: ABCD ABCD A?               quad cycle
+            // 6: A BB CCC [D]               growing count → next symbol
+            // 7: ? in MIDDLE of AB pattern  find missing in middle
+            // 8: AAA BBB AAA BBB?           triple-group alternating
+            // 9: ABCBA ABCBA?               full palindrome
+            //10: ? in MIDDLE of AABB        find missing pair
+            //11: ABAC ABAC AB?              interleaved (A repeats every 2)
+            //12: ABBA CDDC ABBA?            double-palindrome block
+
+            const S = allSymbols;
+
+            // Pool is FULLY mixed from the start, just unlocking harder types gradually.
+            // Level 1-5:   types 1,2 (but randomized positions)
+            // Level 6-10:  types 1,2,3,7
+            // Level 11-15: types 2,3,4,7,10
+            // Level 16-20: types 3,4,5,7,8,10
+            // Level 21-25: types 4,5,6,8,9,11
+            // Level 26-30: types 5,6,8,9,11,12
+
+            let pool;
+            if      (level <= 5)  pool = [1, 2];
+            else if (level <= 10) pool = [1, 2, 3, 7];
+            else if (level <= 15) pool = [2, 3, 4, 7, 10];
+            else if (level <= 20) pool = [3, 4, 5, 7, 8, 10];
+            else if (level <= 25) pool = [4, 5, 6, 8, 9, 11];
+            else                   pool = [5, 6, 8, 9, 11, 12];
+
+            const type = pool[Math.floor(Math.random() * pool.length)];
+            let seq = [], answer = '', missingIndex = -1;
+
+            if (type === 1) {
+                // ABABAB? → next is A
+                const [A, B] = pickTwo(S);
+                seq = [A, B, A, B, A, B]; answer = A;
+
+            } else if (type === 2) {
+                // AABB AABB? → next is A
+                const [A, B] = pickTwo(S);
+                seq = [A, A, B, B, A, A, B, B]; answer = A;
+
+            } else if (type === 3) {
+                // Vary the cutpoint: sometimes show ABC ABC A (→B), sometimes ABC AB (→C)
+                const [A, B, C] = pickThree(S);
+                const variant = Math.floor(Math.random() * 3);
+                if (variant === 0) { seq = [A, B, C, A, B, C, A]; answer = B; }
+                else if (variant === 1) { seq = [A, B, C, A, B]; answer = C; }
+                else { seq = [A, B, C, A, B, C]; answer = A; }
+
+            } else if (type === 4) {
+                // ABBA ABBA? → next is A
+                const [A, B] = pickTwo(S);
+                seq = [A, B, B, A, A, B, B, A]; answer = A;
+
+            } else if (type === 5) {
+                // ABCD ABCD A? → next is B
+                const [A, B, C, D] = pickFour(S);
+                seq = [A, B, C, D, A, B, C, D, A]; answer = B;
+
+            } else if (type === 6) {
+                // A BB CCC → next is D (4th new symbol, 1st of group of 4)
+                const [A, B, C, D] = pickFour(S);
+                seq = [A, B, B, C, C, C]; answer = D;
+
+            } else if (type === 7) {
+                // ? in the MIDDLE of ABC cycle
+                const [A, B, C] = pickThree(S);
+                const full = [A, B, C, A, B, C, A, B, C];
+                missingIndex = 2 + Math.floor(Math.random() * 5); // index 2-6
+                answer = full[missingIndex];
+                seq = [...full.slice(0, missingIndex), ...full.slice(missingIndex + 1, 9)];
+
+            } else if (type === 8) {
+                // AAA BBB AAA BBB AAA? → next is B
+                const [A, B] = pickTwo(S);
+                seq = [A, A, A, B, B, B, A, A, A, B, B]; answer = B;
+
+            } else if (type === 9) {
+                // ABCBA ABCBA? → next is A
+                const [A, B, C] = pickThree(S);
+                seq = [A, B, C, B, A, A, B, C, B]; answer = A;
+
+            } else if (type === 10) {
+                // ? in the MIDDLE of AABB pattern
+                const [A, B] = pickTwo(S);
+                const full = [A, A, B, B, A, A, B, B];
+                missingIndex = 1 + Math.floor(Math.random() * 6); // index 1-6
+                answer = full[missingIndex];
+                seq = [...full.slice(0, missingIndex), ...full.slice(missingIndex + 1, 8)];
+
+            } else if (type === 11) {
+                // ABAC ABAC AB? → next is A (A appears every 2nd position, rotating B/C/D in between)
+                const [A, B, C, D] = pickFour(S);
+                seq = [A, B, A, C, A, D, A, B, A]; answer = C;
+
+            } else {
+                // type === 12: ABBA CDDC A? → continuing ABBA pattern with 2nd block
+                const [A, B, C, D] = pickFour(S);
+                seq = [A, B, B, A, C, D, D, C, A]; answer = B;
+            }
+
+            return { shown: seq, answer, missingIndex };
+        }
+
+        function initSocialLearning() {
+            patternLevel = 1;
+            patternScore = 0;
+            document.getElementById('patternLevel').textContent = patternLevel;
+            document.getElementById('patternScore').textContent = patternScore;
+            document.getElementById('patternMessage').textContent = 'מצא את הסמל החסר בסוף הסדרה! 🧠';
+            nextPattern();
+        }
+
+        let currentMissingIndex = -1;
+
+        function nextPattern() {
+            if (patternLevel > 30) {
+                document.getElementById('patternMessage').className = 'message success';
+                document.getElementById('patternMessage').textContent = '🏆 השלמת את כל 30 הרמות! גאון!';
+                document.getElementById('patternDisplay').innerHTML = '<div style="font-size:60px;text-align:center;padding:20px;">🎊</div>';
+                document.getElementById('patternChoices').innerHTML = `<button class="choice-btn" onclick="initSocialLearning()" style="font-size:20px;">שחק שוב 🔄</button>`;
+                showVictory('גאון דפוסים!');
+                return;
+            }
+            const { shown, answer, missingIndex } = buildPattern(patternLevel);
+            currentPattern = shown;
+            correctAnswer = answer;
+            currentMissingIndex = missingIndex;
+            document.getElementById('patternMessage').className = 'message info';
+            document.getElementById('patternMessage').textContent = `רמה ${patternLevel} מתוך 30 – מה הסמל החסר? 🧠`;
+            displayPattern();
+            generateChoices();
+        }
+
+        function displayPattern() {
+            const display = document.getElementById('patternDisplay');
+            display.innerHTML = '';
+
+            if (currentMissingIndex >= 0) {
+                // Show full sequence with ❓ inserted at the missing position
+                const fullWithQ = [...currentPattern];
+                fullWithQ.splice(currentMissingIndex, 0, '❓');
+                fullWithQ.forEach((symbol, i) => {
+                    const item = document.createElement('div');
+                    item.className = 'pattern-item';
+                    item.textContent = symbol;
+                    if (symbol === '❓') item.style.background = 'linear-gradient(135deg, #ffd700, #ffa502)';
+                    display.appendChild(item);
+                });
+            } else {
+                // ❓ at the end
+                currentPattern.forEach(symbol => {
+                    const item = document.createElement('div');
+                    item.className = 'pattern-item';
+                    item.textContent = symbol;
+                    display.appendChild(item);
+                });
+                const questionItem = document.createElement('div');
+                questionItem.className = 'pattern-item';
+                questionItem.textContent = '❓';
+                questionItem.style.background = 'linear-gradient(135deg, #ffd700, #ffa502)';
+                display.appendChild(questionItem);
+            }
+        }
+
+        function generateChoices() {
+            const choices = document.getElementById('patternChoices');
+            choices.innerHTML = '';
+            const inPattern = [...new Set(currentPattern)];
+            const options = [correctAnswer];
+            for (const s of inPattern) {
+                if (s !== correctAnswer && options.length < 3) options.push(s);
+            }
+            while (options.length < 3) {
+                const r = pick(allSymbols);
+                if (!options.includes(r)) options.push(r);
+            }
+            options.sort(() => Math.random() - 0.5);
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkPatternAnswer(option, btn);
+                choices.appendChild(btn);
+            });
+        }
+
+        function playPatternSound(correct) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                if (correct) {
+                    // Quick rising "ping" – two tones
+                    [[600, 0], [900, 0.12]].forEach(([freq, delay]) => {
+                        const osc = ctx.createOscillator();
+                        const g   = ctx.createGain();
+                        osc.connect(g); g.connect(ctx.destination);
+                        osc.type = 'sine';
+                        osc.frequency.value = freq;
+                        g.gain.setValueAtTime(0.35, ctx.currentTime + delay);
+                        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.35);
+                        osc.start(ctx.currentTime + delay);
+                        osc.stop(ctx.currentTime + delay + 0.4);
+                    });
+                } else {
+                    // Low "thud"
+                    const osc = ctx.createOscillator();
+                    const g   = ctx.createGain();
+                    osc.connect(g); g.connect(ctx.destination);
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.3);
+                    g.gain.setValueAtTime(0.3, ctx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                    osc.start(ctx.currentTime);
+                    osc.stop(ctx.currentTime + 0.4);
+                }
+            } catch(e) {}
+        }
+
+        function checkPatternAnswer(answer, btn) {
+            if (answer === correctAnswer) {
+                playPatternSound(true);
+                btn.classList.add('correct');
+                document.getElementById('patternMessage').className = 'message success';
+                document.getElementById('patternMessage').textContent = 'כן! הגיוני! 🎉';
+                patternLevel++;
+                patternScore += patternLevel * 20;
+                document.getElementById('patternLevel').textContent = Math.min(patternLevel, 30);
+                document.getElementById('patternScore').textContent = patternScore;
+                addToTotalScore(patternLevel * 20);
+                if (patternLevel % 5 === 0) showVictory('גאון דפוסים!');
+                setTimeout(() => { nextPattern(); }, 1600);
+            } else {
+                playPatternSound(false);
+                btn.classList.add('wrong');
+                document.getElementById('patternMessage').className = 'message error';
+                document.getElementById('patternMessage').textContent = 'לא בדיוק... נסה שוב! 🤔';
+                setTimeout(() => {
+                    btn.classList.remove('wrong');
+                    document.getElementById('patternMessage').className = 'message info';
+                    document.getElementById('patternMessage').textContent = `רמה ${patternLevel} מתוך 30 – מה הסמל החסר? 🧠`;
+                }, 1100);
+            }
+        }
+
+        // GAME 5: Wave Riding
+        function initWaveRiding() {
+            wavesRidden = 0;
+            waveScore = 0;
+            waveProgress = 0;
+            document.getElementById('wavesRidden').textContent = wavesRidden;
+            document.getElementById('waveScore').textContent = waveScore;
+            document.getElementById('catchWaveBtn').onclick = catchWave;
+            startWaveProgress();
+        }
+
+        function startWaveProgress() {
+            waveProgress = 0;
+            const progressBar = document.getElementById('waveProgress');
+            progressBar.style.width = '0%';
+            
+            waveInterval = setInterval(() => {
+                waveProgress += 2;
+                progressBar.style.width = waveProgress + '%';
+                if (waveProgress >= 100) waveProgress = 0;
+            }, 50);
+        }
+
+        function catchWave() {
+            const dolphin = document.getElementById('surfingDolphin');
+            
+            if (waveProgress >= 42.5 && waveProgress <= 57.5) {
+                document.getElementById('waveMessage').className = 'message success';
+                document.getElementById('waveMessage').textContent = 'תזמון מושלם! 🌟';
+                waveScore += 50;
+                wavesRidden++;
+                addToTotalScore(50);
+                dolphin.classList.add('riding');
+                setTimeout(() => dolphin.classList.remove('riding'), 1000);
+                if (wavesRidden % 5 === 0) showVictory('גולש מקצועי!');
+            } else if (waveProgress >= 30 && waveProgress <= 70) {
+                document.getElementById('waveMessage').className = 'message success';
+                document.getElementById('waveMessage').textContent = 'כמעט! +20 נקודות';
+                waveScore += 20;
+                wavesRidden++;
+                addToTotalScore(20);
+                dolphin.classList.add('riding');
+                setTimeout(() => dolphin.classList.remove('riding'), 1000);
+            } else {
+                document.getElementById('waveMessage').className = 'message error';
+                document.getElementById('waveMessage').textContent = 'פספסת את הגל! נסה שוב';
+                setTimeout(() => {
+                    document.getElementById('waveMessage').className = 'message info';
+                    document.getElementById('waveMessage').textContent = 'לחץ כשהמד בר באזור הזהב! ⚡';
+                }, 1000);
+            }
+            
+            document.getElementById('wavesRidden').textContent = wavesRidden;
+            document.getElementById('waveScore').textContent = waveScore;
+        }
+    </script>
+</body>
+</html>
